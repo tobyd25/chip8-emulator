@@ -271,8 +271,12 @@ public class Main {
                         pc += 2;
                         break;
                     case 0x0007: // 8xy7 - SUBN Vx, Vy
-                        // untested
                         V[(opcode & 0x0F00) >> 8] = (byte) (V[(opcode & 0x00F0) >> 4] - V[(opcode & 0x0F00) >> 8]);
+                        if (V[(opcode & 0x00F0) >> 4] > V[(opcode & 0x0F00) >> 8]) {
+                            V[0xF] = 1;
+                        } else {
+                            V[0xF] = 0;
+                        }
                         IO.println(decToHex(pc) + ": SUBN V" + decToHex((opcode & 0x0F00) >> 8) + ", V"
                                 + decToHex((opcode & 0x00F0) >> 4));
                         pc += 2;
