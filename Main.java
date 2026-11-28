@@ -155,7 +155,6 @@ public class Main {
                 pc = (short) (opcode & 0x0FFF);
                 break;
             case 0x3000: // 3xkk - SE Vx, kk (if Vx == kk, skip next instruction
-                IO.println(((int) V[(opcode & 0x0F00) >> 8]) + ", " + (opcode & 0x00FF));
                 IO.println(decToHex(pc) + ": SE V" + ((opcode & 0x0F00) >> 8) + ", " + decToHex(opcode & 0x00FF));
                 if (V[(opcode & 0x0F00) >> 8] == (opcode & 0x00FF)) {
                     pc += 2;
@@ -163,7 +162,6 @@ public class Main {
                 pc += 2;
                 break;
             case 0x4000: // 4xkk - SNE Vx, kk (if Vx != kk, skip next instruction
-                IO.println((V[(opcode & 0x0F00) >> 8] & 0xFF) + ", " + (opcode & 0x00FF));
                 IO.println(decToHex(pc) + ": SNE V" + ((opcode & 0x0F00) >> 8) + ", " + decToHex(opcode & 0x00FF));
                 if ((V[(opcode & 0x0F00) >> 8] & 0xFF) != (opcode & 0x00FF)) {
                     pc += 2;
@@ -171,7 +169,6 @@ public class Main {
                 pc += 2;
                 break;
             case 0x5000: // 5xy0 - SE Vx, Vy (if Vx == Vy, skip next instruction
-                IO.println(((int) V[(opcode & 0x0F00) >> 8]) + ", " + (int) V[(opcode & 0x00F0) >> 4]);
                 IO.println(
                         decToHex(pc) + ": SE V" + ((opcode & 0x0F00) >> 8) + ", V" + decToHex((opcode & 0x00F0) >> 4));
                 if (V[(opcode & 0x0F00) >> 8] == V[(opcode & 0x00F0) >> 4]) {
@@ -194,9 +191,6 @@ public class Main {
                     // Vx += Vy
                     V[(opcode & 0x0F00) >> 8] += (byte) (opcode & 0x00FF);
                 }
-                IO.println((opcode & 0x00FF) + "+" + (int) V[(opcode & 0x0F00) >> 8] + ", C: " + (int) V[0xf]);
-                IO.println((int) V[(opcode & 0x0F00) >> 8]);
-
                 IO.println(
                         decToHex(pc) + ": ADD V" + decToHex((opcode & 0x0F00) >> 8) + ", " + decToHex(opcode & 0x00FF));
                 pc += 2;
@@ -243,9 +237,6 @@ public class Main {
                         pc += 2;
                         break;
                     case 0x0005: // 8xy5: SUB Vx, Vy
-                        IO.println((V[((opcode & 0x0F00) >> 8)] & 0xFF) + " " + (V[((opcode & 0x00F0) >> 4)] & 0xFF));
-                        IO.println(decToHex(pc) + ": SUB V" + decToHex((opcode & 0x0F00) >> 8) + ", V"
-                                + decToHex((opcode & 0x00F0) >> 4));
                         if ((V[((opcode & 0x0F00) >> 8)] & 0xFF) >= (V[((opcode & 0x00F0) >> 4)] & 0xFF)) {
                             V[0xF] = 1;
 
@@ -257,10 +248,13 @@ public class Main {
                             V[(opcode & 0x0F00) >> 8] = (byte) (0x100
                                     - (V[(opcode & 0x00F0) >> 4] - V[(opcode & 0x0F00) >> 8]));
                         }
+                        IO.println(decToHex(pc) + ": SUB V" + decToHex((opcode & 0x0F00) >> 8) + ", V"
+                                + decToHex((opcode & 0x00F0) >> 4));
                         pc += 2;
                         break;
                     case 0x0006: // 8xy6 - SHR Vx
-                        // If the least-significant bit of Vx is 1, then VF is set to 1, otherwise 0. Then Vx is divided by 2.
+                        // If the least-significant bit of Vx is 1, then VF is set to 1, otherwise 0.
+                        // Then Vx is divided by 2.
                         if ((V[(opcode & 0x0F00) >> 8] & 0x0001) == 0x0001) {
                             V[0xF] = 1;
                         } else {
@@ -298,7 +292,6 @@ public class Main {
                 }
                 break;
             case 0x9000: // 9xy0 - SNE Vx, Vy (if Vx != Vy, skip next instruction
-                IO.println(((int) V[(opcode & 0x0F00) >> 8]) + ", " + ((int) V[(opcode & 0x00F0) >> 4]));
                 IO.println(
                         decToHex(pc) + ": SNE V" + ((opcode & 0x0F00) >> 8) + ", V" + decToHex((opcode & 0x00F0 >> 4)));
                 if (V[(opcode & 0x0F00) >> 8] != (V[(opcode & 0x00F0) >> 4])) {
@@ -328,7 +321,6 @@ public class Main {
                         }
                     }
                 }
-                IO.println(decToHex(I) + " -> (" + x + ", " + y + ")");
                 IO.println(decToHex(pc) + ": DRW V" + ((opcode & 0x0F00) >> 8) + ", V" + ((opcode & 0x00F0) >> 4) + ", "
                         + n);
                 drawFlag = true;
