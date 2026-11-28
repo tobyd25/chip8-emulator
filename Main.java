@@ -131,14 +131,12 @@ public class Main {
                         for (boolean[] col : gfx) {
                             Arrays.fill(col, false);
                         }
-                        // IO.println(decToHex(pc) + ": CLS");
+                        IO.println(decToHex(pc) + ": CLS");
                         break;
                     case 0x00EE: // 00EE: return
-                        // untested
                         IO.println(decToHex(pc) + ": RET");
                         sp--;
                         pc = (short) (stack[sp] + 2);
-                        // stack not set to null idk if this is a problem
                         break;
                     default:
                         IO.println("Unknown opcode: " + decToHex(opcode) + " at: " + decToHex(pc));
@@ -334,25 +332,16 @@ public class Main {
                 break;
             case 0xF000:
                 switch (opcode & 0x00FF) {
-                    case 0x0033: // Fx33: LD B, Vx
-                        // store binary representation of Vx in I, I+1, I+2
-                        memory[I] = (byte) (V[(opcode & 0x0F00) >> 8] / 100);
-                        memory[I + 1] = (byte) ((V[(opcode & 0x0F00) >> 8] / 10) % 10);
-                        memory[I + 2] = (byte) (V[(opcode & 0x0F00) >> 8] % 10);
-                        IO.println(decToHex(pc) + ": LD B, V" + decToHex((opcode & 0x0F00) >> 8));
+                    case 0x001E: // Fx1E: ADD I, Vx
+                        I += V[(opcode & 0x0F00) >> 8];
+                        IO.println(decToHex(pc) + ": ADD I, V" + decToHex((opcode & 0x0F00) >> 8));
                         pc += 2;
                         break;
-                    case 0x001E: // Fx1E: ADD I, Vx
-                        // untested
-                        if (V[(opcode & 0x00F0) >> 4] > (0xFF - I)) { // if y > 255 - x
-                            V[0xF] = 1; // carry
-                        } else {
-                            V[0xF] = 0;
-                        }
-                        // I += Vy
-                        I += V[(opcode & 0x00F0) >> 4];
-
-                        IO.println(decToHex(pc) + ": ADD I, V" + decToHex((opcode & 0x00F0) >> 4));
+                    case 0x0033: // Fx33: LD B, Vx
+                        memory[I] = (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) / 100);
+                        memory[I + 1] = (byte) (((V[(opcode & 0x0F00) >> 8] & 0xFF) / 10) % 10);
+                        memory[I + 2] = (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) % 10);
+                        IO.println(decToHex(pc) + ": LD B, V" + decToHex((opcode & 0x0F00) >> 8));
                         pc += 2;
                         break;
                     case 0x0055: // Fx55: LD [I], Vx
