@@ -42,6 +42,23 @@ public class InputHandler implements KeyListener {
 
     @Override
     public void keyReleased(KeyEvent e) {
-
+        switch (e.getKeyCode()) {
+            case KeyEvent.VK_1 -> key[0] = false;
+            case KeyEvent.VK_2 -> key[1] = false;
+            case KeyEvent.VK_3 -> key[2] = false;
+            case KeyEvent.VK_4 -> key[3] = false;
+            case KeyEvent.VK_Q -> key[4] = false;
+            case KeyEvent.VK_W -> key[5] = false;
+            case KeyEvent.VK_E -> key[6] = false;
+            case KeyEvent.VK_R -> key[7] = false;
+            case KeyEvent.VK_A -> key[8] = false;
+            case KeyEvent.VK_S -> key[9] = false;
+            case KeyEvent.VK_D -> key[10] = false;
+            case KeyEvent.VK_F -> key[11] = false;
+            case KeyEvent.VK_Z -> key[12] = false;
+            case KeyEvent.VK_X -> key[13] = false;
+            case KeyEvent.VK_C -> key[14] = false;
+            case KeyEvent.VK_V -> key[15] = false;
+        }
     }
 }
