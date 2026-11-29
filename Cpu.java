@@ -1,22 +1,16 @@
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.util.Arrays;
 
 public class Cpu {
-    // 4kb memory
-    private final byte[] memory = new byte[4096];
-
     // general registers 8 bit + carry (VF) 8 bit
     private final byte[] V = new byte[16]; // general 8 bit registers
     private short I; // index register 16 bit
     private short pc; // program counter 16 bit
 
+    private Memory memory;
+
     private byte delay_timer; // 8 bit
     private byte sound_timer; // 8 bit
 
-    // screen
-    private final boolean[][] gfx = new boolean[32][64];
     private boolean drawFlag = false;
 
     private final short[] stack = new short[16];
@@ -24,36 +18,13 @@ public class Cpu {
 
     private boolean[] key = new boolean[16];
 
-    // fontset 8 bit * 80
-    private static final short[] chip8_fontset = {
-            0xF0, 0x90, 0x90, 0x90, 0xF0, // 0
-            0x20, 0x60, 0x20, 0x20, 0x70, // 1
-            0xF0, 0x10, 0xF0, 0x80, 0xF0, // 2
-            0xF0, 0x10, 0xF0, 0x10, 0xF0, // 3
-            0x90, 0x90, 0xF0, 0x10, 0x10, // 4
-            0xF0, 0x80, 0xF0, 0x10, 0xF0, // 5
-            0xF0, 0x80, 0xF0, 0x90, 0xF0, // 6
-            0xF0, 0x10, 0x20, 0x40, 0x40, // 7
-            0xF0, 0x90, 0xF0, 0x90, 0xF0, // 8
-            0xF0, 0x90, 0xF0, 0x10, 0xF0, // 9
-            0xF0, 0x90, 0xF0, 0x90, 0x90, // A
-            0xE0, 0x90, 0xE0, 0x90, 0xE0, // B
-            0xF0, 0x80, 0x80, 0x80, 0xF0, // C
-            0xE0, 0x90, 0x90, 0x90, 0xE0, // D
-            0xF0, 0x80, 0xF0, 0x80, 0xF0, // E
-            0xF0, 0x80, 0xF0, 0x80, 0x80 // F
-    };
-
-    public Cpu() {
+    public Cpu(Memory memory) {
         // initialize registers
         pc = 0x200; // program code starts at 0x200
         I = 0;
         sp = 0;
 
-        // clear display
-        for (boolean[] row : gfx) {
-            Arrays.fill(row, false);
-        }
+        this.memory = memory;
 
         // clear stack
         Arrays.fill(stack, (short) 0);
@@ -61,32 +32,9 @@ public class Cpu {
         // clear registers v0-vf
         Arrays.fill(V, (byte) 0);
 
-        // clear memory
-        Arrays.fill(memory, (byte) 0);
-
-        // load font set
-        for (int i = 0; i < 80; ++i) {
-            memory[i] = (byte) chip8_fontset[i];
-        }
-
         // reset timers
         delay_timer = 0;
         sound_timer = 0;
-    }
-
-    public void loadRom(String filename) {
-        try (InputStream is = new FileInputStream(filename)) {
-            int data;
-            for (int i = 0; (data = is.read()) != -1; ++i) {
-                memory[i + 0x200] = (byte) data;
-            }
-        } catch (IOException e) {
-            IO.println("Error: " + e);
-        }
-    }
-
-    public boolean[][] getGfx() {
-        return gfx;
     }
 
     public boolean getDrawFlag() {
@@ -103,8 +51,8 @@ public class Cpu {
 
     public void cycle() {
         // fetch opcode
-        short opcode = (short) (memory[pc] << 8 | (memory[pc + 1] & 0xFF)); // masking to prevent 2nd byte from stealing all
-                                                                      // the bits if negative
+        short opcode = (short) (memory.read(pc) << 8 | (memory.read(pc + 1) & 0xFF));   // masking to prevent 2nd byte from stealing all
+                                                                                        // the bits if negative
         System.out.printf("PC: 0x%03X | Opcode: 0x%04X%n", pc, opcode);
         execute(opcode);
         pc += 2;
@@ -127,9 +75,7 @@ public class Cpu {
                     case 0x0000: // 0000: NOP
                         break;
                     case 0x00E0: // 00E0: clear screen
-                        for (boolean[] col : gfx) {
-                            Arrays.fill(col, false);
-                        }
+                        memory.clearGfx();
                         break;
                     case 0x00EE: // 00EE: return
                         sp--;
@@ -261,11 +207,11 @@ public class Cpu {
                 for (int i = 0; i < n; i++) {
                     V[0xF] = 0;
                     for (int j = 0; j < 8; j++) {
-                        if (gfx[y + i][x + j] && ((0b10000000 >> j) & memory[I + i]) == (0b10000000 >> j)) {
+                        if (memory.getGfx()[y + i][x + j] && ((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
                             V[0xF] = 1;
-                            gfx[y + i][x + j] = false;
-                        } else if (((0b10000000 >> j) & memory[I + i]) == (0b10000000 >> j)) {
-                            gfx[y + i][x + j] = true;
+                            memory.setPixel(x + j, y + i, false);
+                        } else if (((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
+                            memory.setPixel(x + j, y + i, true);
                         }
                     }
                 }
@@ -277,19 +223,19 @@ public class Cpu {
                         I += V[(opcode & 0x0F00) >> 8];
                         break;
                     case 0x0033: // Fx33: LD B, Vx
-                        memory[I] = (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) / 100);
-                        memory[I + 1] = (byte) (((V[(opcode & 0x0F00) >> 8] & 0xFF) / 10) % 10);
-                        memory[I + 2] = (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) % 10);
+                        memory.write(I, (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) / 100));
+                        memory.write(I + 1, (byte) (((V[(opcode & 0x0F00) >> 8] & 0xFF) / 10) % 10));
+                        memory.write(I + 2, (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) % 10));
                         break;
                     case 0x0055: // Fx55: LD [I], Vx
                         for (int i = 0; i <= (opcode & 0x0F00) >> 8; i++) {
-                            memory[I + i] = V[i];
+                            memory.write(I + i, V[i]);
                         }
                         break;
                     case 0x0065: // Fx65: LD Vx, [I]
                         // reads memory from V0-Vx into memory starting at I
                         for (int i = 0; i <= (opcode & 0x0F00) >> 8; i++) {
-                            V[i] = memory[I + i];
+                            V[i] = memory.read(I + i);
                         }
                         break;
                     default:

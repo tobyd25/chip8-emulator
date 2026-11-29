@@ -30,8 +30,9 @@ public class Main {
         double end;
 
         // initialize the chip8 system and load the game into the memory
-        Cpu cpu = new Cpu();
-        cpu.loadRom(args[0]);
+        Memory memory = new Memory();
+        memory.loadRom(args[0]);
+        Cpu cpu = new Cpu(memory);
 
         // emulation loop
         while (true) {
@@ -41,7 +42,7 @@ public class Main {
 
             // if the draw flag is set update the screen
             if (cpu.getDrawFlag()) {
-                screen.updateGFX(cpu.getGfx());
+                screen.updateGFX(memory.getGfx());
                 cpu.clearDrawFlag();
             }
 
