@@ -207,11 +207,13 @@ public class Cpu {
                 for (int i = 0; i < n; i++) {
                     V[0xF] = 0;
                     for (int j = 0; j < 8; j++) {
-                        if (memory.getGfx()[y + i][x + j] && ((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
-                            V[0xF] = 1;
-                            memory.setPixel(x + j, y + i, false);
-                        } else if (((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
-                            memory.setPixel(x + j, y + i, true);
+                        if (y + i < 32 && x + j < 64) {
+                            if (memory.getGfx()[y + i][x + j] && ((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
+                                V[0xF] = 1;
+                                memory.setPixel(x + j, y + i, false);
+                            } else if (((0b10000000 >> j) & memory.read(I + i)) == (0b10000000 >> j)) {
+                                memory.setPixel(x + j, y + i, true);
+                            }
                         }
                     }
                 }
