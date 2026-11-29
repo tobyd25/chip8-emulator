@@ -18,10 +18,10 @@ public class Main {
         Screen screen = new Screen(scale);
         frame.setSize(64 * scale, 32 * scale);
         frame.setResizable(false);
-        frame.setVisible(true);
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.add(screen);
         frame.addKeyListener(screen);
+        frame.setVisible(true);
 
         double start;
         double end;
