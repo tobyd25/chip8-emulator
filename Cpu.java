@@ -234,6 +234,12 @@ public class Cpu {
             }
             case 0xE000: 
                 switch (opcode & 0x00FF) {
+                    case 0x009E: { // Ex9E: SKP Vx
+                        int x = (opcode & 0x0F00) >> 8;
+                        if (key[V[x]])
+                            pc += 2;
+                        break;
+                    }
                     case 0x00A1: { // ExA1: SKNP Vx
                         int x = (opcode & 0x0F00) >> 8;
                         if (!key[V[x]])
