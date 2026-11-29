@@ -1,4 +1,5 @@
 import java.util.Arrays;
+import java.util.Random;
 
 public class Cpu {
     // general registers 8 bit + carry (VF) 8 bit
@@ -18,7 +19,11 @@ public class Cpu {
 
     private boolean[] key = new boolean[16];
 
+    private Random random;
+
     public Cpu(Memory memory) {
+        random = new Random();
+
         // initialize registers
         pc = 0x200; // program code starts at 0x200
         I = 0;
@@ -199,7 +204,14 @@ public class Cpu {
             case 0xA000: // Annn: Sets I to the address nnn
                 I = (short) (opcode & 0x0FFF);
                 break;
-            case 0xD000: // Dxyn: DRW Vx, Vy, n (draws n bytes from sprite located at I to coords (Vx,
+            case 0xC000: { // Cxkk: RND Vx, byte
+                int x = (opcode & 0x0F00) >> 8;
+                int k = opcode & 0x00FF;
+                int rand = random.nextInt(0, 255);
+                V[x] = (byte) (k & rand);
+                break;
+            }
+            case 0xD000: { // Dxyn: DRW Vx, Vy, n (draws n bytes from sprite located at I to coords (Vx,
                          // Vy))
                 short x = (short) V[(opcode & 0x0F00) >> 8];
                 short y = (short) V[(opcode & 0x00F0) >> 4];
@@ -219,10 +231,37 @@ public class Cpu {
                 }
                 drawFlag = true;
                 break;
+            }
+            case 0xE000: 
+                switch (opcode & 0x00FF) {
+                    case 0x00A1: { // ExA1: SKNP Vx
+                        int x = (opcode & 0x0F00) >> 8;
+                        if (!key[V[x]])
+                            pc += 2;
+                        break;
+                    }
+                    default:
+                        IO.println("Unknown opcode: " + Utils.decToHex(opcode) + " at: " + Utils.decToHex(pc));
+                        System.exit(-1);
+                }
+                break;
             case 0xF000:
                 switch (opcode & 0x00FF) {
+                    case 0x0007: // Fx07: LD Vx, DT
+                        V[(opcode & 0x0F00) >> 8] = delay_timer;
+                        break;
+                    case 0x0015: // Fx15: LD DT, Vx
+                        delay_timer = V[(opcode & 0x0F00) >> 8];
+                        break;
+                    case 0x0018: // Fx18: LD ST, Vx
+                        sound_timer = V[(opcode & 0x0F00) >> 8];
+                        break;
                     case 0x001E: // Fx1E: ADD I, Vx
                         I += V[(opcode & 0x0F00) >> 8];
+                        break;
+                    case 0x0029: // Fx29: LD F, Vx
+                        int Vx = V[(opcode & 0x0F00) >> 8];
+                        I = (short) (Vx * 5);
                         break;
                     case 0x0033: // Fx33: LD B, Vx
                         memory.write(I, (byte) ((V[(opcode & 0x0F00) >> 8] & 0xFF) / 100));
