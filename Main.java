@@ -12,15 +12,18 @@ public class Main {
         console.setLevel(Level.INFO);
         LOGGER.setLevel(Level.INFO);
 
-        // setup render system and register input callbacks
         int scale = 20;
+
         JFrame frame = new JFrame();
         Screen screen = new Screen(scale);
+
+        InputHandler inputHandler = new InputHandler();
+
         frame.setSize(64 * scale, 32 * scale);
         frame.setResizable(false);
         frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
         frame.add(screen);
-        frame.addKeyListener(screen);
+        frame.addKeyListener(inputHandler);
         frame.setVisible(true);
 
         double start;
@@ -43,7 +46,7 @@ public class Main {
             }
 
             // store key press state (press and release)
-            cpu.setKeys(screen.getKeys());
+            cpu.setKeys(inputHandler.getKeys());
 
             end = System.currentTimeMillis();
             if (end - start < 1000 / 60) {
