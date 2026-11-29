@@ -13,6 +13,10 @@ public class Main {
         LOGGER.setLevel(Level.INFO);
 
         int scale = 20;
+        int speed = 500;
+        if (args.length == 2) {
+            speed = Integer.parseInt(args[1]);
+        }
 
         JFrame frame = new JFrame();
         Screen screen = new Screen(scale);
@@ -50,9 +54,9 @@ public class Main {
             cpu.setKeys(inputHandler.getKeys());
 
             end = System.currentTimeMillis();
-            if (end - start < 1000 / 60) {
+            if (end - start < 1000 / speed) {
                 try {
-                    Thread.sleep(Math.round((double) 1000 / 60 - (end - start)));
+                    Thread.sleep(Math.round((double) 1000 / speed - (end - start)));
                 } catch (Exception e) {
                     IO.println(e.getMessage());
                 }
