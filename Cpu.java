@@ -196,7 +196,7 @@ public class Cpu {
                         System.exit(-1);
                 }
                 break;
-            case 0x9000: // 9xy0 - SNE Vx, Vy (if Vx != Vy, skip next instruction
+            case 0x9000: // 9xy0 - SNE Vx, Vy (if Vx != Vy, skip next instruction)
                 if (V[(opcode & 0x0F00) >> 8] != (V[(opcode & 0x00F0) >> 4])) {
                     pc += 2;
                 }
@@ -204,6 +204,11 @@ public class Cpu {
             case 0xA000: // Annn: Sets I to the address nnn
                 I = (short) (opcode & 0x0FFF);
                 break;
+            case 0xB000: { // Bnnn: Jump to location nnn + V0.
+                int n = opcode & 0x0FFF;
+                pc = (short) (n + V[0]);
+                break;
+            }
             case 0xC000: { // Cxkk: RND Vx, byte
                 int x = (opcode & 0x0F00) >> 8;
                 int k = opcode & 0x00FF;
@@ -256,6 +261,16 @@ public class Cpu {
                     case 0x0007: // Fx07: LD Vx, DT
                         V[(opcode & 0x0F00) >> 8] = delay_timer;
                         break;
+                    case 0x000A: { //Fx0A: LD Vx, K
+                        int x = (opcode & 0x0F00) >> 8;
+                        for (int i = 0; i < key.length; i++) {
+                            if (key[i]) {
+                                V[x] = (byte) i;
+                                break;
+                            }
+                        }
+                        break;
+                    }
                     case 0x0015: // Fx15: LD DT, Vx
                         delay_timer = V[(opcode & 0x0F00) >> 8];
                         break;
